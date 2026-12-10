@@ -1,3 +1,4 @@
+import { getDatingState, recordContactContext, updateProfileState } from './dating-office.mjs';
 // Agents Office — the local server (Beta).
 // Serves the office and makes it real on your own Claude login:
 //   · the command bar routes a typed task through Claude to the right agent in the department
@@ -83,7 +84,9 @@ const leadOf = dept => AGENTS.find(a => a.department === dept && a.lead) || AGEN
 const setupMap = () => Object.fromEntries(DEPT_KEYS.map(k => [k, onboard.isSetUp(AGENTS, skills, k)]));
 
 let backend = 'claude-cli', sdk = null;
-if (process.env.ANTHROPIC_API_KEY) {
+if (process.env.OPENROUTER_API_KEY) {
+  backend = 'openrouter';
+} else if (process.env.ANTHROPIC_API_KEY) {
   try {
     const { default: Anthropic } = await import('@anthropic-ai/sdk');
     sdk = new Anthropic(); backend = 'anthropic-sdk';
@@ -118,7 +121,58 @@ function ranOn(mu, want) {
   const fam = normModel(want) || cfg.model;
   return keys.find(k => k.includes(fam)) || keys.filter(k => !/haiku/.test(k)).sort((a, b) => (mu[b].outputTokens || 0) - (mu[a].outputTokens || 0))[0] || keys[0];
 }
+const OPENROUTER_MODELS = [
+  process.env.OPENROUTER_MODEL,
+  'anthropic/claude-3.5-sonnet',
+  'google/gemini-2.5-flash',
+  'deepseek/deepseek-chat',
+  'meta-llama/llama-3.3-70b-instruct:free',
+  'qwen/qwen-2.5-72b-instruct:free'
+].filter((v, i, a) => v && a.indexOf(v) === i);
+let openRouterModelIdx = 0;
+
 async function askX(system, user, { maxTokens = 4000, tools = true, timeout = RUN_TIMEOUT, model = cfg.model, effort = null } = {}) { // model: sonnet · opus · fable · effort: low…max or null = the model's own (src/models.js)
+  if (backend === 'openrouter') {
+    let lastErr = null;
+    for (let attempt = 0; attempt < OPENROUTER_MODELS.length; attempt++) {
+      const idx = (openRouterModelIdx + attempt) % OPENROUTER_MODELS.length;
+      const orModel = OPENROUTER_MODELS[idx];
+      const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${process.env.OPENROUTER_API_KEY}`,
+          'Content-Type': 'application/json',
+          'HTTP-Referer': 'http://localhost:4520',
+          'X-Title': 'Agents Office - Dating.co'
+        },
+        body: JSON.stringify({
+          model: orModel,
+          max_tokens: maxTokens,
+          messages: [
+            { role: 'system', content: system },
+            { role: 'user', content: user }
+          ]
+        }),
+        signal: AbortSignal.timeout(timeout)
+      });
+      if (res.ok) {
+        openRouterModelIdx = idx;
+        const data = await res.json();
+        const text = (data.choices?.[0]?.message?.content || '').trim();
+        const usageOut = data.usage ? { input_tokens: data.usage.prompt_tokens || 0, output_tokens: data.usage.completion_tokens || 0 } : null;
+        bumpUsage(usageOut);
+        return { text, tools: [], usage: usageOut, modelId: data.model || orModel };
+      }
+      const errBody = (await res.text()).slice(0, 200);
+      lastErr = new Error(`OpenRouter (${orModel}) HTTP ${res.status}: ${errBody}`);
+      if ([402, 429, 502, 503, 504].includes(res.status) || /quota|limit|credit|token/i.test(errBody)) {
+        console.warn(`[OpenRouter] Rotando modelo tras error en ${orModel} (${res.status})...`);
+        continue;
+      }
+      throw lastErr;
+    }
+    throw lastErr || new Error('Todos los modelos de OpenRouter fallaron');
+  }
   if (sdk) {
     const res = await sdk.messages.create({ model: modelId(model), max_tokens: maxTokens, system, messages: [{ role: 'user', content: user }] });
     if (res.stop_reason === 'refusal') throw new Error('Claude declined this request');
@@ -461,6 +515,13 @@ const server = http.createServer(async (req, res) => {
       res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-store' });
       const page = fs.readFileSync(HTML, 'utf8');
       return res.end(url.pathname === '/dark' ? page.replace('<body>', '<body class="dark">') : page); // /dark: the same file, opened in dark mode
+    }
+    if (url.pathname === '/api/dating/state' && req.method === 'GET') return json(res, 200, getDatingState());
+    if (url.pathname === '/api/dating/context' && req.method === 'POST') {
+      const b = await body(req);
+      if (b.profileId && b.contactId) return json(res, 200, recordContactContext(b.profileId, b.contactId, b));
+      if (b.profileId) return json(res, 200, updateProfileState(b.profileId, b) || { error: 'profile not found' });
+      return json(res, 400, { error: 'profileId required' });
     }
     if (url.pathname === '/api/health') return json(res, 200, { ok: true, version, backend, model: cfg.model, modelName: modelName(cfg.model), models: MODEL_KEYS, effort: cfg.effort || '', efforts: EFFORT_KEYS, name: cfg.name, brain: BRAIN, notes: graph.notes, depts: DEPT_KEYS,
       agents: agentsOut(), setup: setupMap(), routines: (l => ({ count: l.length, paused: l.filter(r => r.paused).length, depts: routines.ALLOWED }))(loadRoutines()), roster: { customised: roster.customised, briefed: roster.briefed, files: roster.files, problems: roster.problems }, skills: (({ count, shipped, brain, problems }) => ({ count, shipped, brain, problems }))(skills.summary()), tools: backend === 'claude-cli', mcp: mcp.summary(), teams: TEAMS, browser: mcp.summary().browser });
