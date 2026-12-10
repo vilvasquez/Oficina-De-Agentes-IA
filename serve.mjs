@@ -501,7 +501,8 @@ async function routinesChat(a, text) {
 }
 
 /* ---------- http ---------- */
-const json = (res, code, body) => { res.writeHead(code, { 'content-type': 'application/json' }); res.end(JSON.stringify(body)); };
+const CORS = { 'access-control-allow-origin': '*', 'access-control-allow-methods': 'GET, POST, DELETE, OPTIONS', 'access-control-allow-headers': 'content-type' };
+const json = (res, code, body) => { res.writeHead(code, { 'content-type': 'application/json', ...CORS }); res.end(JSON.stringify(body)); };
 const body = req => new Promise((resolve, reject) => { let s = ''; req.on('data', d => { s += d; }); req.on('end', () => { try { resolve(s ? JSON.parse(s) : {}); } catch (e) { reject(e); } }); });
 
 await rebuildGraph();
@@ -516,12 +517,67 @@ const server = http.createServer(async (req, res) => {
       const page = fs.readFileSync(HTML, 'utf8');
       return res.end(url.pathname === '/dark' ? page.replace('<body>', '<body class="dark">') : page); // /dark: the same file, opened in dark mode
     }
+    if (req.method === 'OPTIONS') { res.writeHead(204, CORS); return res.end(); }
+    if (url.pathname === '/api/ceo/report' && (req.method === 'GET' || req.method === 'POST')) {
+      try {
+        const state = getDatingState();
+        const contacts = Object.values(state.contacts || {});
+        const summary = `Operadoras: ${state.profiles.map(p => `${p.name} (${p.status}, mood: ${p.mood}, última acción: ${p.lastAction || 'ninguna'})`).join('; ')}. Contactos activos: ${contacts.length}.`;
+        const report = await ask(
+          'Eres el CEO de Agencia Vásquez (agencia de dating que factura por pago por iteración en dating.com). Habla siempre en español, de forma directa, razonada y sin plantillas. Entrega: 1) Estado real de las 6 operadoras, 2) Qué falló o qué mejorar, 3) Trucos/estrategias para aumentar iteraciones y fidelización hoy.',
+          `Datos en tiempo real:\n${summary}`
+        );
+        return json(res, 200, { ok: true, report });
+      } catch (e) {
+        return json(res, 500, { ok: false, error: e.message });
+      }
+    }
+    if (url.pathname === '/api/agents/sync' && req.method === 'POST') {
+      try {
+        const b = await body(req);
+        const msg = await ask(
+          'Eres un coordinador de agentes en Agencia Vásquez. Evalúa si este hallazgo/error/truco vale la pena compartirlo con el equipo. Si sí, redáctalo en 2 líneas claras en español; si no es relevante, responde exactamente "OMITIR".',
+          `De: ${b.from || 'Operadora'}\nHallazgo: ${b.finding || ''}`
+        );
+        return json(res, 200, { ok: true, shared: msg !== 'OMITIR', message: msg });
+      } catch (e) {
+        return json(res, 500, { ok: false, error: e.message });
+      }
+    }
     if (url.pathname === '/api/dating/state' && req.method === 'GET') return json(res, 200, getDatingState());
     if (url.pathname === '/api/dating/context' && req.method === 'POST') {
       const b = await body(req);
       if (b.profileId && b.contactId) return json(res, 200, recordContactContext(b.profileId, b.contactId, b));
       if (b.profileId) return json(res, 200, updateProfileState(b.profileId, b) || { error: 'profile not found' });
       return json(res, 400, { error: 'profileId required' });
+    }
+    if (url.pathname === '/api/dating/reply' && req.method === 'POST') {
+      try {
+        const b = await body(req);
+        if (!b.profileId) return json(res, 400, { error: 'profileId required' });
+        if (b.type === 'mingle_check') return json(res, 200, { ok: true });
+        const ctx = b.contactId ? recordContactContext(b.profileId, b.contactId, { name: b.name, message: b.message, direction: 'in' }) : null;
+        const history = ctx?.history || [];
+        const isLong = history.length >= 6;
+        const historyText = history.slice(-20).map(m => `${m.direction === 'out' ? 'Operadora' : (ctx?.name || 'Usuario')}: ${m.text}`).join('\n');
+        const isLetter = b.kind === 'letter';
+        const strategy = isLong
+          ? 'Conversación LARGA: mantén el hilo exacto de lo que vienen hablando y responde con coherencia.'
+          : 'Conversación CORTA: actúa como experta en plataformas de dating, atrae su atención con calidez e interés genuino para fidelizarlo.';
+        const sys = isLetter
+          ? `Eres ${b.profileId}, operadora latina cálida y coqueta en dating.com. ${strategy} Responde en el idioma del usuario (${b.lang || 'EN'}). OBLIGATORIO: escribe alrededor de 400 caracteres, incluye el nombre "${b.name || 'cariño'}" e invita a responder o enviar otra carta.`
+          : `Eres ${b.profileId}, operadora latina cálida y coqueta en dating.com. ${strategy} Responde corto (1-2 frases naturales) en el idioma del usuario (${b.lang || 'EN'}) e incluye su nombre "${b.name || ''}" si aplica.`;
+        const draft = await ask(sys, `Usuario: ${b.name || 'Contacto'}\nHistorial:\n${historyText}\n\nMensaje actual: ${b.message || ''}`);
+        const reply = await ask(
+          'Eres el Analizador de Contexto de Agencia Vásquez. Valida que el mensaje sea coherente con el historial, tenga bien el nombre del usuario y suene 100% humano. Devuelve SOLO el mensaje final corregido, sin explicaciones.',
+          `Nombre usuario: ${b.name || 'Contacto'}\nModo: ${isLong ? 'hilo_largo' : 'fidelizacion'}\nHistorial:\n${historyText}\n\nBorrador:\n${draft}`
+        );
+        if (b.contactId && reply) recordContactContext(b.profileId, b.contactId, { name: b.name, message: reply, direction: 'out' });
+        return json(res, 200, { ok: true, reply, validated: true, contextMode: isLong ? 'hilo_largo' : 'fidelizacion' });
+      } catch (e) {
+        console.error('[/api/dating/reply]', e.message);
+        return json(res, 500, { ok: false, error: e.message });
+      }
     }
     if (url.pathname === '/api/health') return json(res, 200, { ok: true, version, backend, model: cfg.model, modelName: modelName(cfg.model), models: MODEL_KEYS, effort: cfg.effort || '', efforts: EFFORT_KEYS, name: cfg.name, brain: BRAIN, notes: graph.notes, depts: DEPT_KEYS,
       agents: agentsOut(), setup: setupMap(), routines: (l => ({ count: l.length, paused: l.filter(r => r.paused).length, depts: routines.ALLOWED }))(loadRoutines()), roster: { customised: roster.customised, briefed: roster.briefed, files: roster.files, problems: roster.problems }, skills: (({ count, shipped, brain, problems }) => ({ count, shipped, brain, problems }))(skills.summary()), tools: backend === 'claude-cli', mcp: mcp.summary(), teams: TEAMS, browser: mcp.summary().browser });

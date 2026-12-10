@@ -19,5 +19,5 @@ jobs:
       - run: node --check serve.mjs && node --check dating-office.mjs
       - run: npm run build
         env:
-          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTERAPI }}
           OPENROUTER_MODEL: ${{ secrets.OPENROUTER_MODEL }}

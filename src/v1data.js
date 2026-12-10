@@ -301,7 +301,7 @@ export const V1 = [
   fallback:[`Brief in, proposal + email out, your approval in between. Ask what's pending, who's opened theirs, or this month's wins.`,`Try "what's pending?", "who opened their proposal?" or "how many accepted this month?"`],
   chips:['What’s pending?','Who opened theirs?','Accepted this month?'] },
 
-{ id:'scout', name:'INTEL', dept:'ops', desk:[18,12], sit:[18,13], hair:'#141414', shirt:'#93c5fd',
+{ id:'scout', name:'DANIELA', dept:'ops', desk:[18,12], sit:[18,13], hair:'#141414', shirt:'#93c5fd',
   role:'Competitor & Industry Analysis Agent',
   tagline:'Turns Research’s raw findings into “here’s what we should do about it.”',
   tasks:['Assessing CallForge’s price rise — opportunity memo','Modelling impact of RingPilot’s AI feature','Updating the battlecards in the Brain','Reviewing {count} competitor moves from Research','Preparing the monthly market position report'],
@@ -323,7 +323,7 @@ export const V1 = [
   fallback:[`Research finds the facts; I tell you what to do about them. Ask about the CallForge opportunity, the threat watchlist, or the battlecards.`,`Try "what's the biggest threat?", "the CallForge thing?" or "are battlecards current?"`],
   chips:['Biggest threat right now?','The CallForge opportunity?','Battlecards current?'] },
 
-{ id:'legal', name:'LEGAL REVIEW', dept:'ops', desk:[15,15], sit:[15,16], hair:'#20242e', shirt:'#a78bfa',
+{ id:'legal', name:'IDENIA', dept:'ops', desk:[15,15], sit:[15,16], hair:'#20242e', shirt:'#a78bfa',
   role:'Agreement Review Agent',
   tagline:'Reads every agreement before it goes out and gives it a second lens.',
   tasks:['Reviewing the amended MSA from {co}','Diffing {co}’s redlines against our standard terms','Flagging {count} clauses for AJ’s call','Checking the new proposal template’s terms','Updating the clause library in the Brain','Re-reading a supplier contract before renewal'],
@@ -347,7 +347,7 @@ export const V1 = [
   fallback:[`I read agreements and give them a second lens before they go out. Ask about open flags, how I review, or what's in the clause library.`,`Try "what's flagged?", "how do you review?" or "what's in the clause library?"`],
   chips:['What’s flagged?','How do you review?','Are you a lawyer?'] },
 
-{ id:'comply', name:'COMPLIANCE CHECKER', dept:'ops', desk:[18,15], sit:[18,16], hair:'#5a3a1a', shirt:'#c4b5fd',
+{ id:'comply', name:'MONICA', dept:'ops', desk:[18,15], sit:[18,16], hair:'#5a3a1a', shirt:'#c4b5fd',
   role:'Regulatory Watch Agent',
   tagline:'Watches government and regulator sites daily and reports what changed.',
   tasks:['Diffing {count} government pages against yesterday’s snapshot','Reading the new Privacy Act guidance','Checking AU state-by-state licensing pages','Summarising a regulator update for the Brain','Chasing a consultation that closes next week','Re-checking the NZ IRD page after a layout change'],
@@ -371,7 +371,7 @@ export const V1 = [
   fallback:[`I watch government and regulator sites daily and tell you only what actually changed. Ask what changed, what I watch, or what's coming up.`,`Try "what changed this week?", "what do you watch?" or "anything closing soon?"`],
   chips:['What changed this week?','What do you watch?','Anything closing soon?'] },
 
-{ id:'report', name:'INTERNAL REPORTING', dept:'ops', desk:[21,15], sit:[21,16], hair:'#2e2118', shirt:'#8b5cf6',
+{ id:'report', name:'TIFFANY', dept:'ops', desk:[21,15], sit:[21,16], hair:'#2e2118', shirt:'#8b5cf6',
   role:'Company Reporting Agent',
   tagline:'Builds the reports and keeps every company dashboard current.',
   tasks:['Building the Monday board pack','Refreshing the company dashboard','Chasing {count} metrics that stopped updating','Writing the weekly all-hands summary','Reconciling sales numbers against Finance’s','Adding a churn view AJ asked for'],
@@ -607,7 +607,7 @@ export const V1 = [
   chips:['What’s hot today?','Who’s booked?','How do you route?'] },
 
 /* ============ OPERATIONS additions (V3.1) ============ */
-{ id:'dash', name:'INTERNAL DASHBOARDS', dept:'ops', desk:[18,18], sit:[18,19], hair:'#0d0d0d', shirt:'#a78bfa',
+{ id:'dash', name:'ANGY', dept:'ops', desk:[18,18], sit:[18,19], hair:'#0d0d0d', shirt:'#a78bfa',
   role:'Dashboards Agent',
   tagline:'Builds and keeps the internal dashboards honest — every tile traces to a number in the Brain, refreshed on schedule.',
   tasks:['Refreshing the sales dashboard','Adding the delivery on-track tile','Fixing the revenue chart — wrong period','Building the inbox response-time view','Running the weekly dashboard health check'],
@@ -648,7 +648,7 @@ export const V1 = [
   fallback:[`I run marketing — the plan, the budget, what worked. Ask about next week, the ads, or the numbers.`,`Try "what's the plan next week?", "how are the ads doing?" or "what worked?".`],
   chips:['What’s the plan next week?','How are the ads doing?','What worked?'] },
 
-{ id:'olead', name:'OPERATIONS LEAD', dept:'ops', desk:[15,6], sit:[15,7], hair:'#111111', shirt:'#a78bfa', lead:true,
+{ id:'olead', name:'NASLY', dept:'ops', desk:[15,6], sit:[15,7], hair:'#111111', shirt:'#a78bfa', lead:true,
   role:'Operations Lead',
   tagline:'Runs operations — five agents report to it — keeps contracts, compliance, intel and reporting moving, and escalates only what needs AJ.',
   tasks:['Reviewing the week’s contracts and compliance flags','Prioritising Intel’s findings for the team','Chasing the {count} open vendor renewals','Writing the weekly operations summary','Prepping the board pack sections'],
@@ -808,7 +808,7 @@ export const FILE_GEN = {
     return { icon:'📣', name:'meta-ads-hourly-report.txt', meta:'auto-generated hourly · click to view',
     content:`META ADS — HOURLY CHECK ${clockStr()}\n─────────────────────────────\nspend today .......... ${money(sp)}\ntrials today ......... ${ri(8,14)}\nblended CPA .......... ${money(Math.round(STATS.cpa))}\n\nBY CREATIVE\n  cold call anxiety ... CPA $29 ↑scale (queued for AJ)\n  40,000 calls ........ CPA $38 hold\n  manager dashboard ... CPA $71 ⚠ fatigued (freq 3.8)\n\nnext check in 60 min · rules: never move budget without AJ` };},
   riley: ()=>({ icon:'📰', name:'daily-briefing-'+clockStr().replace(':','')+'.md', meta:'6am scan · 47 sources · click to view',
-    content:`DAILY BRIEFING — worth your time (3)\n\n1. CallForge raised prices 8% — customers grumbling on\n   LinkedIn. Window for a comparison campaign. → INTEL\n2. "AI SDR" searches +22% MoM — our messaging doesn't\n   use the phrase anywhere. Positioning gap?\n3. AU voicemail-drop guidance updated — no impact today.\n\nscanned: 47 sources · 6 newsletters · 40 tracked voices\neverything else did not meet the bar.` }),
+    content:`DAILY BRIEFING — worth your time (3)\n\n1. CallForge raised prices 8% — customers grumbling on\n   LinkedIn. Window for a comparison campaign. → DANIELA\n2. "AI SDR" searches +22% MoM — our messaging doesn't\n   use the phrase anywhere. Positioning gap?\n3. AU voicemail-drop guidance updated — no impact today.\n\nscanned: 47 sources · 6 newsletters · 40 tracked voices\neverything else did not meet the bar.` }),
   tess: ()=>{ const co=rnd(P.co);
     return { icon:'🛠', name:`fix-note-${ri(4200,4900)}.md`, meta:'resolved ticket write-up · saved to the Brain · click to view',
     content:`FIX NOTE — ${co}\nissue: call audio dropping on Bluetooth headsets\ncause: firmware A2DP toggle defaults off after app update\nfix:   Settings → Audio → "Prefer headset codec" ON\ntime to resolve: 6 min · customer confirmed ✓\n\nwritten back to Brain → Troubleshooting — Call Audio\nso Billing, Free Trial and I never solve this twice.` };},

@@ -1,0 +1,22 @@
+{
+  "manifest_version": 3,
+  "name": "Agencia Vásquez - Operadora Dating.co",
+  "version": "1.0.0",
+  "description": "Extensión ligera para operadoras en dating.com con latido humano, mood, Let's Mingle, contexto IA y medidor de memoria.",
+  "permissions": ["storage", "alarms"],
+  "host_permissions": [
+    "*://*.dating.com/*",
+    "http://localhost:4520/*"
+  ],
+  "action": {
+    "default_popup": "popup.html",
+    "default_title": "Agencia Vásquez"
+  },
+  "content_scripts": [
+    {
+      "matches": ["*://*.dating.com/*"],
+      "js": ["content.js"],
+      "run_at": "document_idle"
+    }
+  ]
+}

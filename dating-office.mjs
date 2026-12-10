@@ -3,37 +3,58 @@ import path from 'path';
 
 const DATA_DIR = path.join(process.cwd(), 'data');
 const MEMORY_FILE = path.join(DATA_DIR, 'dating-memory.json');
+const CHATS_DIR = path.join(process.cwd(), 'brain', '10-Dating', 'chats');
+
+export const AGENCY_NAME = 'Agencia Vásquez';
 
 export const OFFICES = [
-  { id: 'dating-co', name: 'dating.co', role: 'Chat en vivo, fidelización y actividad humana en dating.com', active: true },
-  { id: 'fidelizacion', name: 'Fidelización', role: 'Seguimiento de usuarios VIP, gustos y contexto histórico', active: true },
-  { id: 'operaciones', name: 'Operaciones', role: 'Control de 6 perfiles Chrome, turnos y rotación de mood/mingle', active: true },
-  { id: 'calidad', name: 'Calidad & Anti-Bot', role: 'Validación de velocidad humana, pausas naturales y cumplimiento', active: true }
+  { id: 'dating-co', name: 'Operadoras Dating.com', role: '6 operadoras 24h en dating.com: chat humano, latido 1/min, mood y Let\'s Mingle', active: true },
+  { id: 'contenido-ia', name: 'Contenido IA & Micro-Dramas', role: 'Reels, micro-dramas y clonación de formatos virales monetizables', active: false },
+  { id: 'clipperos', name: 'Clipperos Virales', role: 'Búsqueda global (China, Rusia, etc.) y clips evergreen monetizables', active: false },
+  { id: 'marketing-intl', name: 'Marketing Internacional', role: 'Clientes en USA, Canadá, Europa, Francia, NZ, Suiza; ingresos en USD/EUR/GBP', active: false },
+  { id: 'oportunidades', name: 'Oportunidades & Empleo Remoto', role: 'Aplicación automática a empleos remotos en español pagados en divisa fuerte', active: false },
+  { id: 'desarrollo-ia', name: 'Desarrollo IA & Automatizaciones', role: 'Software, agentes IA, automatizaciones y nuevas líneas de monetización', active: false },
+  { id: 'ciberseguridad', name: 'Ciberseguridad & Auditoría', role: 'Seguridad defensiva, hardening, monitoreo de amenazas y cumplimiento', active: false },
+  { id: 'trading', name: 'Trading Algorítmico', role: '8 agentes expertos en scalping, copytrading y trading algorítmico', active: false },
+  { id: 'finanzas', name: 'Finanzas & Contabilidad Colombia', role: 'Control de ingresos en divisas, conversión a COP y contabilidad al día', active: false }
 ];
 
-const DEFAULT_PROFILES = Array.from({ length: 6 }, (_, i) => ({
-  id: `profile-${i + 1}`,
-  name: `Modelo ${i + 1}`,
-  chromeProfileDir: `Profile ${i + 1}`,
-  platform: 'dating.com',
-  mood: ['happy', 'flirty', 'romantic', 'playful', 'curious', 'chill'][i % 6],
-  letsMingle: true,
-  humanSpeedWpm: 38 + (i * 3),
-  status: 'ready',
-  lastActivityAt: null
-}));
+const DEFAULT_PROFILES = [
+  { id: 'nasly', name: 'Nasly', chromeProfileDir: 'NASLY', platform: 'dating.com', mood: 'happy', letsMingle: true, humanSpeedWpm: 40, heartbeatSec: 60, status: 'offline', lastActivityAt: null },
+  { id: 'daniela', name: 'Daniela', chromeProfileDir: 'DANIELA', platform: 'dating.com', mood: 'flirty', letsMingle: true, humanSpeedWpm: 43, heartbeatSec: 60, status: 'offline', lastActivityAt: null },
+  { id: 'idenia', name: 'Idenia', chromeProfileDir: 'idenia', platform: 'dating.com', mood: 'romantic', letsMingle: true, humanSpeedWpm: 45, heartbeatSec: 60, status: 'offline', lastActivityAt: null },
+  { id: 'monica', name: 'Monica', chromeProfileDir: 'MONICA', platform: 'dating.com', mood: 'playful', letsMingle: true, humanSpeedWpm: 42, heartbeatSec: 60, status: 'offline', lastActivityAt: null },
+  { id: 'tiffany', name: 'Tiffany', chromeProfileDir: 'TIFFANY', platform: 'dating.com', mood: 'curious', letsMingle: true, humanSpeedWpm: 46, heartbeatSec: 60, status: 'offline', lastActivityAt: null },
+  { id: 'angy', name: 'Angy', chromeProfileDir: 'ANGY', platform: 'dating.com', mood: 'chill', letsMingle: true, humanSpeedWpm: 44, heartbeatSec: 60, status: 'offline', lastActivityAt: null }
+];
 
 function loadState() {
   try {
     return JSON.parse(fs.readFileSync(MEMORY_FILE, 'utf8'));
   } catch {
-    return { offices: OFFICES, profiles: DEFAULT_PROFILES, contacts: {} };
+    return { agency: AGENCY_NAME, offices: OFFICES, profiles: DEFAULT_PROFILES, contacts: {} };
   }
 }
 
 function saveState(state) {
   fs.mkdirSync(DATA_DIR, { recursive: true });
   fs.writeFileSync(MEMORY_FILE, JSON.stringify(state, null, 2));
+}
+
+function appendChatMarkdown(profileId, contactId, contact) {
+  fs.mkdirSync(CHATS_DIR, { recursive: true });
+  const safeName = `${profileId}-${contactId}`.replace(/[^a-zA-Z0-9_-]/g, '_');
+  const mdPath = path.join(CHATS_DIR, `${safeName}.md`);
+  const likesLine = contact.likes.length ? contact.likes.join(', ') : 'Sin registrar aún';
+  const lines = [
+    `# Chat: ${contact.name} (${contactId})`,
+    `- **Operadora**: ${profileId}`,
+    `- **Gustos / Intereses**: ${likesLine}`,
+    '',
+    '## Historial reciente',
+    ...contact.history.map(m => `- **[${m.at}] (${m.direction === 'out' ? 'Operadora' : contact.name})**: ${m.text}`)
+  ];
+  fs.writeFileSync(mdPath, lines.join('\n') + '\n');
 }
 
 export function getDatingState() {
@@ -52,6 +73,7 @@ export function recordContactContext(profileId, contactId, { name, likes = [], m
   const prof = state.profiles.find(p => p.id === profileId);
   if (prof) prof.lastActivityAt = new Date().toISOString();
   saveState(state);
+  appendChatMarkdown(profileId, contactId, prev);
   return prev;
 }
 

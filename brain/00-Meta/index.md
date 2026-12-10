@@ -1,9 +1,8 @@
-# Index
+# Agencia Virtual - Índice Central
 
-- [[MOC-Sales]] — pipeline, proposals, follow-ups
-- [[MOC-Marketing]] — campaigns, content, ads
-- [[MOC-Emails]] — client, vendor, contractor and internal email rules
-- [[MOC-Delivery]] — projects, reports, assets, QA
-- [[MOC-Finance]] — invoicing, payables, reconciliation
-- [[MOC-Operations]] — legal, compliance, reporting, dashboards
-- [[business-model]] · [[offer-ladder]] · [[icp]] · [[voice]] · [[numbers-ledger]]
+Mapa principal de las 4 oficinas conectadas:
+- [[dating-perfiles]] — Los 6 perfiles de Chrome activos en `dating.com`
+- [[dating-reglas-antibot]] — Reglas de comportamiento humano y seguridad
+- [[fidelizacion-vip]] — Memoria de gustos, historial y retención de usuarios
+- [[operaciones-turnos]] — Control de turnos, rotación de mood y Let's Mingle
+- [[calidad-metricas]] — Validación de cumplimiento y rentabilidad por iteración

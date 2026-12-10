@@ -220,7 +220,7 @@
       "id": "olead",
       "department": "ops",
       "lead": true,
-      "name": "OPERATIONS LEAD",
+      "name": "NASLY",
       "role": "Operations Lead",
       "does": "Runs operations — five agents report to it — keeps contracts, compliance, intel and reporting moving, and escalates only what needs AJ.",
       "tools": [
@@ -233,7 +233,7 @@
       "id": "scout",
       "department": "ops",
       "lead": false,
-      "name": "INTEL",
+      "name": "DANIELA",
       "role": "Competitor & Industry Analysis Agent",
       "does": "Turns Research’s raw findings into “here’s what we should do about it.”",
       "tools": [
@@ -244,7 +244,7 @@
       "id": "legal",
       "department": "ops",
       "lead": false,
-      "name": "LEGAL REVIEW",
+      "name": "IDENIA",
       "role": "Agreement Review Agent",
       "does": "Reads every agreement before it goes out and gives it a second lens.",
       "tools": [
@@ -256,7 +256,7 @@
       "id": "comply",
       "department": "ops",
       "lead": false,
-      "name": "COMPLIANCE CHECKER",
+      "name": "MONICA",
       "role": "Regulatory Watch Agent",
       "does": "Watches government and regulator sites daily and reports what changed.",
       "tools": [
@@ -268,7 +268,7 @@
       "id": "report",
       "department": "ops",
       "lead": false,
-      "name": "INTERNAL REPORTING",
+      "name": "TIFFANY",
       "role": "Company Reporting Agent",
       "does": "Builds the reports and keeps every company dashboard current.",
       "tools": [
@@ -280,7 +280,7 @@
       "id": "dash",
       "department": "ops",
       "lead": false,
-      "name": "INTERNAL DASHBOARDS",
+      "name": "ANGY",
       "role": "Dashboards Agent",
       "does": "Builds and keeps the internal dashboards honest — every tile traces to a number in the Brain, refreshed on schedule.",
       "tools": [

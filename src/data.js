@@ -17,13 +17,13 @@ export const TOKENS = {
 // V3.1 (5 Sep 2026, AJ): SUPPORT → EMAILS (same mint slot), new DELIVERY pod (sky) on the top axis.
 export const DEPT_KEYS = ['emails', 'sales', 'marketing', 'ops', 'fin', 'delivery'];
 export const DEPTS = {
-  emails:    { name: 'EMAILS',           short: 'EMAILS',  chip: '#5ADEB7', ink: '#1E9070', floor: '#E9F6EF' },
-  delivery:  { name: 'DELIVERY',         short: 'DELIVERY', chip: '#8FD3F4', ink: '#2E86AB', floor: '#E6F4FB' },
-  sales:     { name: 'SALES',            short: 'SALES',   chip: '#EADC8F', ink: '#A08A1E', floor: '#F6F1DA' },
-  marketing: { name: 'MARKETING',        short: 'MARKETING', chip: '#E69393', ink: '#C46060', floor: '#FAE9E7' },
-  fin:       { name: 'FINANCE',          short: 'FINANCE', chip: '#98A5EF', ink: '#5B66CE', floor: '#EAEDFA' },
-  ops:       { name: 'OPERATIONS',       short: 'OPERATIONS', chip: '#BFA2E3', ink: '#7449A9', floor: '#F2ECFA' },
-  brain:     { name: 'THE BRAIN',        short: 'THE BRAIN', chip: '#D1DECD', ink: '#4C7A57', floor: '#E9EFE4' },
+  emails:    { name: 'OPORTUNIDADES',           short: 'OPORTUNIDADES', chip: '#5ADEB7', ink: '#1E9070', floor: '#E9F6EF' },
+  delivery:  { name: 'DESARROLLO IA',           short: 'DESARROLLO IA', chip: '#8FD3F4', ink: '#2E86AB', floor: '#E6F4FB' },
+  sales:     { name: 'MARKETING INTL',          short: 'MARKETING',     chip: '#EADC8F', ink: '#A08A1E', floor: '#F6F1DA' },
+  marketing: { name: 'CONTENIDO IA & CLIPPEROS',short: 'CONTENIDO IA',  chip: '#E69393', ink: '#C46060', floor: '#FAE9E7' },
+  fin:       { name: 'FINANZAS COLOMBIA',       short: 'FINANZAS',      chip: '#98A5EF', ink: '#5B66CE', floor: '#EAEDFA' },
+  ops:       { name: 'OPERADORAS DATING.COM',   short: 'DATING.COM',    chip: '#BFA2E3', ink: '#7449A9', floor: '#F2ECFA' },
+  brain:     { name: 'THE BRAIN · VÁSQUEZ',     short: 'THE BRAIN',     chip: '#D1DECD', ink: '#4C7A57', floor: '#E9EFE4' },
 };
 
 // 35 agents (V3.4, 7 Sep 2026: every department has a lead). grid = [col,row] desk slot on the department plinth.
@@ -49,13 +49,13 @@ export const AGENTS = [
   { id: 'ada',   name: 'META ADS',            dept: 'marketing', grid: [1, 2], hair: '#3d2814', skin: '#C68B59' },
   { id: 'iggy',  name: 'INSTAGRAM ORGANIC',   dept: 'marketing', grid: [0, 3], hair: '#552200', skin: '#E8B98E' },
   { id: 'vid',   name: 'VIDEO EDITOR',        dept: 'marketing', grid: [1, 3], hair: '#1b1b24', skin: '#D9A97E' },
-  // OPERATIONS (6) — Operations Lead at the head since 7 Sep 2026; Internal Dashboards joins; Proposals moved to Sales
-  { id: 'olead', name: 'OPERATIONS LEAD',     dept: 'ops',       lead: true,  grid: [0.5, 0], hair: '#111111', skin: '#F0C9A0' },
-  { id: 'scout', name: 'INTEL',               dept: 'ops',       grid: [0, 1], hair: '#101820', skin: '#B07850' },
-  { id: 'legal', name: 'LEGAL REVIEW',        dept: 'ops',       grid: [1, 1], hair: '#20242e', skin: '#F0C9A0' },
-  { id: 'comply', name: 'COMPLIANCE CHECKER', dept: 'ops',       grid: [0, 2], hair: '#5a3a1a', skin: '#C68B59' },
-  { id: 'report', name: 'INTERNAL REPORTING', dept: 'ops',       grid: [1, 2], hair: '#2e2118', skin: '#E8B98E' },
-  { id: 'dash',  name: 'INTERNAL DASHBOARDS', dept: 'ops',       grid: [0.5, 3], hair: '#0d0d0d', skin: '#9C6B43' },
+  // DATING.COM (6) — Operadoras reales de Agencia Vásquez
+  { id: 'olead', name: 'NASLY',               dept: 'ops',       lead: true,  grid: [0.5, 0], hair: '#111111', skin: '#F0C9A0' },
+  { id: 'scout', name: 'DANIELA',             dept: 'ops',       grid: [0, 1], hair: '#101820', skin: '#B07850' },
+  { id: 'legal', name: 'IDENIA',              dept: 'ops',       grid: [1, 1], hair: '#20242e', skin: '#F0C9A0' },
+  { id: 'comply', name: 'MONICA',             dept: 'ops',       grid: [0, 2], hair: '#5a3a1a', skin: '#C68B59' },
+  { id: 'report', name: 'TIFFANY',            dept: 'ops',       grid: [1, 2], hair: '#2e2118', skin: '#E8B98E' },
+  { id: 'dash',  name: 'ANGY',                dept: 'ops',       grid: [0.5, 3], hair: '#0d0d0d', skin: '#9C6B43' },
   // FINANCE (4) — the accounting team; Accounting Lead at the head
   { id: 'alead', name: 'ACCOUNTING LEAD',     dept: 'fin',       lead: true,  grid: [0.5, 0], hair: '#1f1f1f', skin: '#E0A878' },
   { id: 'invo',  name: 'INVOICING',           dept: 'fin',       grid: [0, 1], hair: '#4a2a10', skin: '#F5D5B0' },
